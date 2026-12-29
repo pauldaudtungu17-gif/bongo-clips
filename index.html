@@ -121,7 +121,7 @@ async function doAuth(){
  loadPosts();
 }
 async function loadPosts(){
- const {data,error}=await db.from("posts").select("*,profiles(username)").order("created_at",{ascending:false});
+ const {data,error}=await db.from("posts").select("*,profiles !posts_user_id_fkey (username)").order("created_at",{ascending:false});
  const feed=document.getElementById("feed");
  if(error){feed.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
  posts=data||[];
@@ -132,7 +132,7 @@ async function loadPosts(){
   follows=(await db.from("follows").select("*").eq("follower_id",user.id)).data||[];
  }
  const allLikes=(await db.from("likes").select("post_id")).data||[];
- const allComments=(await db.from("comments").select("post_id")).data||[];
+ const allComments=(await db.from("comments").select("post_id")).data||[]; 
  feed.innerHTML=posts.map(p=>{
   const liked=likes.some(l=>l.post_id===p.id);
   const following=follows.some(f=>f.following_id===p.user_id);
@@ -171,7 +171,7 @@ async function toggleFollow(id,following){
 }
 async function openComments(id){
  currentPost=id;openSheet("commentSheet");
- const {data}=await db.from("comments").select("*,profiles(username)").eq("post_id",id).order("created_at");
+ const {data}=await db.from("comments").select("*,profiles!comments_user_id_fkey(username)").eq("post_id",id).order("created_at");
  document.getElementById("comments").innerHTML=(data||[]).map(c=>
   `<div class="comment"><b>@${esc(c.profiles?.username||"mtumiaji")}</b><br>${esc(c.text)}</div>`).join("")||"<p>Bado hakuna comment</p>";
 }
