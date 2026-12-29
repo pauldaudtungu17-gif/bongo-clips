@@ -173,4 +173,71 @@ document.getElementById("upload").onchange=e=>{
 };
 </script>
 </body>
-</html> 
+</html> <script>
+const st=document.createElement("style");
+st.textContent=`
+.logo{position:fixed;top:12px;left:12px;z-index:7;font-weight:bold;font-size:18px;text-shadow:0 1px 4px #000}
+.logo span{color:#ff2d55}
+.searchBtn{position:fixed;top:10px;right:14px;z-index:7;background:none;border:0;color:#fff;font-size:26px}
+.followBtn{background:#ff2d55;color:#fff;border:0;border-radius:6px;padding:5px 12px;font-weight:bold;margin-left:8px}
+.followBtn.following{background:#333}
+#searchBox{position:fixed;inset:0;z-index:20;background:#000;display:none;padding:18px}
+#searchBox.open{display:block}
+#searchInput{width:82%;padding:13px;border-radius:24px;border:1px solid #444;background:#222;color:#fff}
+.result{padding:15px 5px;border-bottom:1px solid #333}
+.result b{color:#ff8098}
+`;
+document.head.appendChild(st);
+
+const logo=document.createElement("div");
+logo.className="logo";logo.innerHTML="Bongo<span>Clips</span>";
+document.body.appendChild(logo);
+
+const sb=document.createElement("button");
+sb.className="searchBtn";sb.textContent="⌕";
+document.body.appendChild(sb);
+
+const box=document.createElement("div");
+box.id="searchBox";
+box.innerHTML=`<input id="searchInput" placeholder="Tafuta mtumiaji au video...">
+<button class="close" id="closeSearch">Funga</button><div id="results"></div>`;
+document.body.appendChild(box);
+
+function openSearch(){box.classList.add("open");renderResults("")}
+sb.onclick=openSearch;
+document.querySelectorAll(".nav button")[1].onclick=openSearch;
+box.querySelector("#closeSearch").onclick=()=>box.classList.remove("open");
+box.querySelector("#searchInput").oninput=e=>renderResults(e.target.value.toLowerCase());
+
+function renderResults(q){
+ const r=box.querySelector("#results");r.innerHTML="";
+ videos.forEach((v,i)=>{
+  if(!(v.user+" "+v.text).toLowerCase().includes(q))return;
+  const d=document.createElement("div");d.className="result";
+  const b=document.createElement("b");b.textContent=v.user;
+  d.append(b,document.createElement("br"),document.createTextNode(v.text));
+  d.onclick=()=>{
+   box.classList.remove("open");
+   document.querySelectorAll(".slide")[i].scrollIntoView({behavior:"smooth"});
+  };
+  r.appendChild(d);
+ });
+ if(!r.children.length)r.innerHTML='<div class="result">Hakuna matokeo</div>';
+}
+
+function addFollow(){
+ document.querySelectorAll(".info h3").forEach(h=>{
+  if(h.dataset.done)return;h.dataset.done=1;
+  const b=document.createElement("button");
+  b.className="followBtn";b.textContent="Follow";
+  b.onclick=()=>{
+   const on=b.textContent==="Follow";
+   b.textContent=on?"Following":"Follow";
+   b.classList.toggle("following",on);
+  };
+  h.appendChild(b);
+ });
+}
+addFollow();
+new MutationObserver(addFollow).observe(feed,{childList:true});
+                          </script> 
