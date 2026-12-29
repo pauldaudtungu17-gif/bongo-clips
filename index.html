@@ -43,7 +43,17 @@ body{background:#000;color:#fff;overflow:hidden}
 .empty{color:#aaa;text-align:center;padding:35px 10px}
 </style>
 </head>
-<body> <div class="top">
+<body> <div id="splash" style="position:fixed;inset:0;background:#000;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s">
+<div style="font-size:42px;font-weight:bold">Bongo<span style="color:#ff2d55">Clips</span></div>
+<div style="margin-top:12px;color:#ccc;letter-spacing:2px">Powered by Paul Tungu</div>
+</div>
+<script>
+setTimeout(()=>{
+let s=document.getElementById('splash');
+s.style.opacity=0;
+setTimeout(()=>s.remove(),650);
+},2500);
+</script>  <div class="top">
   <span>Following</span>
   <span class="active">For You</span>
 </div>
