@@ -2,276 +2,237 @@
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Bongo Clips</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#000;color:#fff;overflow:hidden}
-#feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
-#feed::-webkit-scrollbar{display:none}
-.slide{height:100dvh;scroll-snap-align:start;position:relative;background:#111}
-.slide video{width:100%;height:100%;object-fit:cover}
-.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:24px;padding:16px;background:linear-gradient(#000a,transparent);font-weight:bold}
-.top span{opacity:.65}.top .active{opacity:1;border-bottom:3px solid #ff2d55;padding-bottom:4px}
-.info{position:absolute;left:14px;right:86px;bottom:92px;z-index:3;text-shadow:0 1px 4px #000}
-.info h3{margin-bottom:7px}.info p{line-height:1.35}
-.actions{position:absolute;right:10px;bottom:96px;z-index:3;display:flex;flex-direction:column;gap:18px;text-align:center}
-.actions button{background:none;border:0;color:#fff;font-size:34px;cursor:pointer;text-shadow:0 1px 5px #000}
-.actions small{display:block;font-size:12px;margin-top:2px}
-.liked{color:#ff2d55!important}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;height:68px;background:#000;border-top:1px solid #333;display:flex;justify-content:space-around;align-items:center}
-.nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}
-.nav b{display:block;font-size:22px}
-.plus{background:#ff2d55!important;border-radius:10px;padding:5px 17px;font-size:24px!important;font-weight:bold}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;height:62dvh;background:#161616;border-radius:18px 18px 0 0;padding:16px;display:none;flex-direction:column}
-.sheet.open{display:flex}
-.sheet h3{text-align:center;margin-bottom:14px}
-#comments{flex:1;overflow-y:auto}
-.comment{padding:10px 0;border-bottom:1px solid #2a2a2a}
-.comment b{color:#ff8098}
-.row{display:flex;gap:8px;margin-top:12px}
-.row input{flex:1;padding:12px;border-radius:24px;border:1px solid #444;background:#222;color:#fff}
-.row button,.close{padding:11px 16px;border:0;border-radius:24px;background:#ff2d55;color:#fff;font-weight:bold}
-.close{background:#333;margin-top:10px}
-#profile{position:fixed;inset:0;z-index:8;background:#000;display:none;overflow-y:auto;padding:24px 16px 90px}
-#profile.open{display:block}
-.avatar{width:92px;height:92px;border-radius:50%;background:#ff2d55;display:grid;place-items:center;font-size:42px;margin:10px auto}
-.center{text-align:center}.stats{display:flex;justify-content:center;gap:38px;margin:20px 0}
-.stats div{text-align:center}.stats span{display:block;color:#aaa;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory}
+.post{height:100dvh;scroll-snap-align:start;position:relative;background:#111}
+.post video{width:100%;height:100%;object-fit:cover}
+.info{position:absolute;left:12px;bottom:90px;right:90px;text-shadow:0 1px 4px #000}
+.info b{font-size:18px}.info p{margin-top:6px}
+.actions{position:absolute;right:10px;bottom:95px;display:flex;flex-direction:column;gap:18px;align-items:center}
+.actions button{background:none;border:0;color:#fff;font-size:30px;cursor:pointer}
+.actions span{font-size:13px;display:block;text-align:center}
+.follow{background:#fe2c55!important;color:#fff!important;border-radius:8px;font-size:13px!important;padding:7px 10px;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;height:65px;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;align-items:center;z-index:5}
+nav button{background:none;border:0;color:#fff;font-size:15px}
+#plus{background:#fff;color:#000;font-size:28px;width:52px;height:36px;border-radius:10px;font-weight:bold}
+.logo{position:fixed;top:14px;left:0;right:0;text-align:center;font-weight:bold;font-size:19px;z-index:5;text-shadow:0 1px 4px #000}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;z-index:10;align-items:flex-end}
+.box{background:#161616;width:100%;max-height:85dvh;overflow:auto;border-radius:18px 18px 0 0;padding:20px}
+input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #333;background:#222;color:#fff;font-size:16px}
+.big{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#fe2c55;color:#fff;font-size:16px;font-weight:bold}
+.ghost{background:#333}
+.comment{padding:10px 0;border-bottom:1px solid #282828}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:15px}
 .grid video{width:100%;height:150px;object-fit:cover;background:#222}
-.empty{color:#aaa;text-align:center;padding:35px 10px}
+.center{text-align:center}.stats{display:flex;justify-content:center;gap:35px;margin:15px 0}
+.avatar{width:85px;height:85px;border-radius:50%;background:#fe2c55;margin:auto;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:bold}
+.empty{height:100dvh;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px}
 </style>
 </head>
-<body> <div id="splash" style="position:fixed;inset:0;background:#000;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s">
-<div style="font-size:42px;font-weight:bold">Bongo<span style="color:#ff2d55">Clips</span></div>
-<div style="margin-top:12px;color:#ccc;letter-spacing:2px">Powered by Paul Tungu</div>
-</div>
-<script>
-setTimeout(()=>{
-let s=document.getElementById('splash');
-s.style.opacity=0;
-setTimeout(()=>s.remove(),650);
-},2500);
-</script>  <div class="top">
-  <span>Following</span>
-  <span class="active">For You</span>
-</div>
+<body>
+<div class="logo">Bongo Clips</div>
+<div id="feed"><div class="empty">Inapakia video...</div></div>
 
-<main id="feed"></main>
-
-<nav class="nav">
-  <button onclick="goHome()"><b>⌂</b>Home</button>
-  <button onclick="alert('Search inakuja hivi karibuni')"><b>⌕</b>Discover</button>
-  <button class="plus" onclick="document.getElementById('upload').click()">+</button>
-  <button onclick="alert('Inbox inakuja hivi karibuni')"><b>✉</b>Inbox</button>
-  <button onclick="showProfile()"><b>●</b>Profile</button>
+<nav>
+<button onclick="goHome()">🏠<br>Home</button>
+<button id="plus" onclick="chooseVideo()">+</button>
+<button onclick="openProfile()">👤<br>Profile</button>
 </nav>
+<input type="file" id="file" accept="video/*" hidden>
 
-<input type="file" id="upload" accept="video/*" hidden>
+<div class="sheet" id="authSheet"><div class="box">
+<h2 id="authTitle">Fungua account</h2>
+<input id="username" placeholder="Username mfano: paul17">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button class="big" onclick="doAuth()" id="authBtn">Jisajili</button>
+<button class="big ghost" onclick="toggleAuth()" id="switchBtn">Tayari nina account, ingia</button>
+<button class="big ghost" onclick="closeSheet('authSheet')">Funga</button>
+</div></div>
 
-<div class="sheet" id="sheet">
-  <h3>Maoni</h3>
-  <div id="comments"></div>
-  <div class="row">
-    <input id="commentInput" placeholder="Andika maoni...">
-    <button onclick="sendComment()">Tuma</button>
-  </div>
-  <button class="close" onclick="closeComments()">Funga</button>
-</div>
+<div class="sheet" id="commentSheet"><div class="box">
+<h3>Comments</h3><div id="comments"></div>
+<input id="commentText" placeholder="Andika comment...">
+<button class="big" onclick="sendComment()">Tuma</button>
+<button class="big ghost" onclick="closeSheet('commentSheet')">Funga</button>
+</div></div>
 
-<section id="profile">
-  <button class="close" onclick="hideProfile()">← Rudi</button>
-  <div class="avatar">🇹🇿</div>
-  <h2 class="center">@pauldaudtungu17</h2>
-  <p class="center">Bongo Clips | Dar es Salaam</p>
-  <div class="stats">
-    <div><b id="myCount">0</b><span>Video</span></div>
-    <div><b>0</b><span>Followers</span></div>
-    <div><b id="likeCount">0</b><span>Likes</span></div>
-  </div>
-  <h3>Video zangu</h3>
-  <div class="empty" id="empty">Bado hujapakia video. Bonyeza + kupakia.</div>
-  <div class="grid" id="myGrid"></div>
-</section>
+<div class="sheet" id="profileSheet"><div class="box" id="profileBox"></div></div>
 
-<script> const videos=[
-{user:"@bongo.clips",text:"Karibu Bongo Clips 🇹🇿 Video fupi za Tanzania!",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",likes:128},
-{user:"@dar.life",text:"Dar es Salaam vibes 🔥 #BongoClips",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",likes:256},
-{user:"@tz.talent",text:"Vipaji vya nyumbani vinang'aa ✨",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",likes:512},
-{user:"@bongo.music",text:"Muziki wetu, utamaduni wetu 🎶",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",likes:340}
-];["3667","11035","1038","4837"].forEach((id,i)=>videos[i].src="https://assets.mixkit.co/videos/"+id+"/"+id+"-360.mp4");
-let comments=videos.map(()=>[{user:"@mtazamaji",text:"Hongera! 🔥"}]);
-let current=0,totalLikes=0,myVideos=[];
-const feed=document.getElementById("feed");
+<script>
+const db=supabase.createClient(
+"https://rimyqilwikyxbeomwkzz.supabase.co",
+"sb_publishable_aXZUbD-EU2CwPLTZLVF3mg_E7ys0jp7"
+);
+let user=null,myProfile=null,posts=[],loginMode=false,currentPost=null;
 
-function makeSlide(v,i){
- const s=document.createElement("section");
- s.className="slide";s.dataset.index=i;
- s.innerHTML=`<video src="${v.src}" loop playsinline muted></video>
- <div class="info"><h3>${v.user}</h3><p>${v.text}</p></div>
- <div class="actions">
- <button class="like">♥<small>${v.likes}</small></button>
- <button class="commentBtn">💬<small>${comments[i].length}</small></button>
- <button class="share">↗<small>Share</small></button>
- </div>`;
- const video=s.querySelector("video");
- video.onclick=()=>{video.muted=false;video.paused?video.play():video.pause()};
- const like=s.querySelector(".like");
- like.onclick=()=>{
-   const on=like.classList.toggle("liked");
-   v.likes+=on?1:-1;totalLikes+=on?1:-1;
-   like.querySelector("small").textContent=v.likes;
-   document.getElementById("likeCount").textContent=totalLikes;
- };
- s.querySelector(".commentBtn").onclick=()=>openComments(i);
- s.querySelector(".share").onclick=async()=>{
-   if(navigator.share)await navigator.share({title:"Bongo Clips",text:v.text,url:location.href});
-   else{await navigator.clipboard.writeText(location.href);alert("Link imekopiwa!")}
- };
- return s;
+function openSheet(id){document.getElementById(id).style.display="flex"}
+function closeSheet(id){document.getElementById(id).style.display="none"}
+function goHome(){closeSheet("profileSheet");document.getElementById("feed").scrollTo({top:0,behavior:"smooth"})}
+function esc(s){return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+async function init(){
+ const {data}=await db.auth.getSession();
+ user=data.session?.user||null;
+ if(user) await ensureProfile();
+ await loadPosts();
 }
-videos.forEach((v,i)=>feed.appendChild(makeSlide(v,i)));
-
-const observer=new IntersectionObserver(es=>{
- es.forEach(e=>{
+async function ensureProfile(){
+ let {data}=await db.from("profiles").select("*").eq("id",user.id).single();
+ if(!data){
+  let name=user.user_metadata?.username||user.email.split("@")[0];
+  name=name.toLowerCase().replace(/[^a-z0-9_]/g,"")||"mtumiaji";
+  let r=await db.from("profiles").insert({id:user.id,username:name}).select().single();
+  if(r.error){name=name+Math.floor(Math.random()*9999);r=await db.from("profiles").insert({id:user.id,username:name}).select().single()}
+  data=r.data;
+ }
+ myProfile=data;
+}
+function needLogin(){if(!user){openSheet("authSheet");return true}return false}
+function toggleAuth(){
+ loginMode=!loginMode;
+ document.getElementById("authTitle").textContent=loginMode?"Ingia":"Fungua account";
+ document.getElementById("authBtn").textContent=loginMode?"Ingia":"Jisajili";
+ document.getElementById("switchBtn").textContent=loginMode?"Sina account, jisajili":"Tayari nina account, ingia";
+ document.getElementById("username").style.display=loginMode?"none":"block";
+}
+async function doAuth(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const username=document.getElementById("username").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
+ if(!email||!password)return alert("Jaza email na password");
+ let r;
+ if(loginMode){r=await db.auth.signInWithPassword({email,password})}
+ else{
+  if(!username)return alert("Andika username");
+  r=await db.auth.signUp({email,password,options:{data:{username}}});
+ }
+ if(r.error)return alert(r.error.message);
+ user=r.data.user;
+ if(!user)return alert("Angalia email yako kuthibitisha, kisha ingia");
+ await ensureProfile();
+ closeSheet("authSheet");
+ alert("Karibu @"+myProfile.username);
+ loadPosts();
+}
+async function loadPosts(){
+ const {data,error}=await db.from("posts").select("*,profiles(username)").order("created_at",{ascending:false});
+ const feed=document.getElementById("feed");
+ if(error){feed.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
+ posts=data||[];
+ if(!posts.length){feed.innerHTML='<div class="empty">Bado hakuna video.<br><br>Bonyeza + kupost ya kwanza!</div>';return}
+ let likes=[],follows=[];
+ if(user){
+  likes=(await db.from("likes").select("*").eq("user_id",user.id)).data||[];
+  follows=(await db.from("follows").select("*").eq("follower_id",user.id)).data||[];
+ }
+ const allLikes=(await db.from("likes").select("post_id")).data||[];
+ const allComments=(await db.from("comments").select("post_id")).data||[];
+ feed.innerHTML=posts.map(p=>{
+  const liked=likes.some(l=>l.post_id===p.id);
+  const following=follows.some(f=>f.following_id===p.user_id);
+  const lc=allLikes.filter(l=>l.post_id===p.id).length;
+  const cc=allComments.filter(c=>c.post_id===p.id).length;
+  return `<section class="post">
+   <video src="${p.video_url}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>
+   <div class="info"><b>@${esc(p.profiles?.username||"mtumiaji")}</b><p>${esc(p.caption)}</p></div>
+   <div class="actions">
+    ${user&&p.user_id!==user.id?`<button class="follow" onclick="toggleFollow('${p.user_id}',${following})">${following?"Unafuata":"Follow"}</button>`:""}
+    <div><button onclick="toggleLike('${p.id}',${liked})">${liked?"❤️":"🤍"}</button><span>${lc}</span></div>
+    <div><button onclick="openComments('${p.id}')">💬</button><span>${cc}</span></div>
+    <div><button onclick="sharePost()">↗️</button><span>Share</span></div>
+   </div></section>`;
+ }).join("");
+ observeVideos();
+}
+function observeVideos(){
+ const obs=new IntersectionObserver(es=>es.forEach(e=>{
   const v=e.target.querySelector("video");
-  if(e.isIntersecting){current=+e.target.dataset.index;v.play().catch(()=>{})}
-  else v.pause();
- });
-},{threshold:.65});
-document.querySelectorAll(".slide").forEach(s=>observer.observe(s));
-
-function openComments(i){
- current=i;
- const box=document.getElementById("comments");box.innerHTML="";
- comments[i].forEach(c=>{
-  const d=document.createElement("div");d.className="comment";
-  const b=document.createElement("b");b.textContent=c.user+" ";
-  d.append(b,document.createTextNode(c.text));box.appendChild(d);
- });
- document.getElementById("sheet").classList.add("open");
+  if(e.isIntersecting){v.play().catch(()=>{})}else{v.pause()}
+ }),{threshold:.65});
+ document.querySelectorAll(".post").forEach(p=>obs.observe(p));
 }
-function closeComments(){document.getElementById("sheet").classList.remove("open")}
-function sendComment(){
- const input=document.getElementById("commentInput");
- if(!input.value.trim())return;
- comments[current].push({user:"@pauldaudtungu17",text:input.value.trim()});
- input.value="";openComments(current);
+async function toggleLike(id,liked){
+ if(needLogin())return;
+ if(liked)await db.from("likes").delete().eq("user_id",user.id).eq("post_id",id);
+ else await db.from("likes").insert({user_id:user.id,post_id:id});
+ loadPosts();
 }
-function showProfile(){document.getElementById("profile").classList.add("open")}
-function hideProfile(){document.getElementById("profile").classList.remove("open")}
-function goHome(){hideProfile();feed.scrollTo({top:0,behavior:"smooth"})}
-
-document.getElementById("upload").onchange=e=>{
- const file=e.target.files[0];if(!file)return;
- const url=URL.createObjectURL(file);
- const v={user:"@pauldaudtungu17",text:"Video yangu mpya 🇹🇿 #BongoClips",src:url,likes:0};
- videos.unshift(v);comments.unshift([]);
- feed.innerHTML="";
- videos.forEach((x,i)=>feed.appendChild(makeSlide(x,i)));
- document.querySelectorAll(".slide").forEach(s=>observer.observe(s));
- myVideos.unshift(url);
- document.getElementById("myCount").textContent=myVideos.length;
- document.getElementById("empty").style.display="none";
- const grid=document.getElementById("myGrid");grid.innerHTML="";
- myVideos.forEach(u=>{
-  const mv=document.createElement("video");mv.src=u;mv.muted=true;grid.appendChild(mv);
- });
- hideProfile();goHome();
- alert("Video imepakiwa! Kumbuka: toleo hili linaionyesha kwenye simu yako tu.");
+async function toggleFollow(id,following){
+ if(needLogin())return;
+ if(following)await db.from("follows").delete().eq("follower_id",user.id).eq("following_id",id);
+ else await db.from("follows").insert({follower_id:user.id,following_id:id});
+ loadPosts();
+}
+async function openComments(id){
+ currentPost=id;openSheet("commentSheet");
+ const {data}=await db.from("comments").select("*,profiles(username)").eq("post_id",id).order("created_at");
+ document.getElementById("comments").innerHTML=(data||[]).map(c=>
+  `<div class="comment"><b>@${esc(c.profiles?.username||"mtumiaji")}</b><br>${esc(c.text)}</div>`).join("")||"<p>Bado hakuna comment</p>";
+}
+async function sendComment(){
+ if(needLogin())return;
+ const text=document.getElementById("commentText").value.trim();
+ if(!text)return;
+ const {error}=await db.from("comments").insert({user_id:user.id,post_id:currentPost,text});
+ if(error)return alert(error.message);
+ document.getElementById("commentText").value="";
+ openComments(currentPost);loadPosts();
+}
+function sharePost(){
+ if(navigator.share)navigator.share({title:"Bongo Clips",url:location.href});
+ else{navigator.clipboard.writeText(location.href);alert("Link imecopiwa")}
+}
+function chooseVideo(){
+ if(needLogin())return;
+ document.getElementById("file").click();
+}
+document.getElementById("file").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(f.size>50*1024*1024)return alert("Video ni kubwa mno, chagua chini ya 50MB");
+ const caption=prompt("Andika caption ya video:")||"";
+ alert("Inapakia video, subiri kidogo...");
+ const ext=(f.name.split(".").pop()||"mp4").toLowerCase();
+ const path=user.id+"/"+Date.now()+"."+ext;
+ const up=await db.storage.from("videos").upload(path,f);
+ if(up.error)return alert(up.error.message);
+ const url=db.storage.from("videos").getPublicUrl(path).data.publicUrl;
+ const {error}=await db.from("posts").insert({user_id:user.id,video_url:url,caption});
+ if(error)return alert(error.message);
+ alert("Video imepostwa! 🎉");
+ loadPosts();
 };
+async function openProfile(){
+ if(needLogin())return;
+ openSheet("profileSheet");
+ const mine=posts.filter(p=>p.user_id===user.id);
+ const followers=(await db.from("follows").select("*").eq("following_id",user.id)).data||[];
+ const following=(await db.from("follows").select("*").eq("follower_id",user.id)).data||[];
+ document.getElementById("profileBox").innerHTML=`
+  <div class="center">
+   <div class="avatar">${esc(myProfile.username[0].toUpperCase())}</div>
+   <h2 style="margin-top:10px">@${esc(myProfile.username)}</h2>
+   <div class="stats">
+    <div><b>${following.length}</b><br>Following</div>
+    <div><b>${followers.length}</b><br>Followers</div>
+    <div><b>${mine.length}</b><br>Video</div>
+   </div>
+   <button class="big" onclick="closeSheet('profileSheet');chooseVideo()">+ Post video</button>
+   <button class="big ghost" onclick="logout()">Toka (Logout)</button>
+   <button class="big ghost" onclick="closeSheet('profileSheet')">Funga</button>
+  </div>
+  <div class="grid">${mine.map(p=>`<video src="${p.video_url}" muted playsinline></video>`).join("")}</div>`;
+}
+async function logout(){
+ await db.auth.signOut();user=null;myProfile=null;
+ closeSheet("profileSheet");loadPosts();
+}
+init();
 </script>
 </body>
-</html> <script>
-const st=document.createElement("style");
-st.textContent=`
-.logo{position:fixed;top:12px;left:12px;z-index:7;font-weight:bold;font-size:18px;text-shadow:0 1px 4px #000}
-.logo span{color:#ff2d55} .tabs{top:54px} 
-.searchBtn{position:fixed;top:10px;right:14px;z-index:7;background:none;border:0;color:#fff;font-size:26px}
-.followBtn{background:#ff2d55;color:#fff;border:0;border-radius:6px;padding:5px 12px;font-weight:bold;margin-left:8px}
-.followBtn.following{background:#333}
-#searchBox{position:fixed;inset:0;z-index:20;background:#000;display:none;padding:18px}
-#searchBox.open{display:block}
-#searchInput{width:82%;padding:13px;border-radius:24px;border:1px solid #444;background:#222;color:#fff}
-.result{padding:15px 5px;border-bottom:1px solid #333}
-.result b{color:#ff8098}
-`;
-document.head.appendChild(st);
-
-const logo=document.createElement("div");
-logo.className="logo";logo.innerHTML="Bongo<span>Clips</span>";
-document.body.appendChild(logo);
-
-const sb=document.createElement("button");
-sb.className="searchBtn";sb.textContent="⌕";
-document.body.appendChild(sb);
-
-const box=document.createElement("div");
-box.id="searchBox";
-box.innerHTML=`<input id="searchInput" placeholder="Tafuta mtumiaji au video...">
-<button class="close" id="closeSearch">Funga</button><div id="results"></div>`;
-document.body.appendChild(box);
-
-function openSearch(){box.classList.add("open");renderResults("")}
-sb.onclick=openSearch;
-document.querySelectorAll(".nav button")[1].onclick=openSearch;
-box.querySelector("#closeSearch").onclick=()=>box.classList.remove("open");
-box.querySelector("#searchInput").oninput=e=>renderResults(e.target.value.toLowerCase());
-
-function renderResults(q){
- const r=box.querySelector("#results");r.innerHTML="";
- videos.forEach((v,i)=>{
-  if(!(v.user+" "+v.text).toLowerCase().includes(q))return;
-  const d=document.createElement("div");d.className="result";
-  const b=document.createElement("b");b.textContent=v.user;
-  d.append(b,document.createElement("br"),document.createTextNode(v.text));
-  d.onclick=()=>{
-   box.classList.remove("open");
-   document.querySelectorAll(".slide")[i].scrollIntoView({behavior:"smooth"});
-  };
-  r.appendChild(d);
- });
- if(!r.children.length)r.innerHTML='<div class="result">Hakuna matokeo</div>';
-}
-
-function addFollow(){
- document.querySelectorAll(".info h3").forEach(h=>{
-  if(h.dataset.done)return;h.dataset.done=1;
-  const b=document.createElement("button");
-  b.className="followBtn";b.textContent="Follow";
-  b.onclick=()=>{
-   const on=b.textContent==="Follow";
-   b.textContent=on?"Following":"Follow";
-   b.classList.toggle("following",on);
-  };
-  h.appendChild(b);
- });
-}
-addFollow();
-new MutationObserver(addFollow).observe(feed,{childList:true});
-                          </script> <script>
-let soundOn=false;
-const soundBtn=document.createElement("button");
-soundBtn.textContent="🔇";
-soundBtn.style.cssText="position:fixed;left:12px;top:92px;z-index:8;background:rgba(0,0,0,.5);border:0;border-radius:50%;width:44px;height:44px;font-size:22px";
-document.body.appendChild(soundBtn);
-
-function applySound(){
- document.querySelectorAll("video").forEach(v=>{
-  v.muted=!soundOn;
-  v.volume=1;
- });
-}
-soundBtn.onclick=()=>{
- soundOn=!soundOn;
- soundBtn.textContent=soundOn?"🔊":"🔇";
- applySound();
- if(soundOn){
-  document.querySelectorAll("video").forEach(v=>{
-   if(!v.paused)v.play();
-  });
- }
-};
-setInterval(applySound,1000);
-                          </script> 
+</html>
