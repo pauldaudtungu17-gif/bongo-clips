@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bongo Clips</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;overflow:hidden}
+#feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.slide{height:100dvh;scroll-snap-align:start;position:relative;background:#111}
+.slide video{width:100%;height:100%;object-fit:cover}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:24px;padding:16px;background:linear-gradient(#000a,transparent);font-weight:bold}
+.top span{opacity:.65}.top .active{opacity:1;border-bottom:3px solid #ff2d55;padding-bottom:4px}
+.info{position:absolute;left:14px;right:86px;bottom:92px;z-index:3;text-shadow:0 1px 4px #000}
+.info h3{margin-bottom:7px}.info p{line-height:1.35}
+.actions{position:absolute;right:10px;bottom:96px;z-index:3;display:flex;flex-direction:column;gap:18px;text-align:center}
+.actions button{background:none;border:0;color:#fff;font-size:34px;cursor:pointer;text-shadow:0 1px 5px #000}
+.actions small{display:block;font-size:12px;margin-top:2px}
+.liked{color:#ff2d55!important}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;height:68px;background:#000;border-top:1px solid #333;display:flex;justify-content:space-around;align-items:center}
+.nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}
+.nav b{display:block;font-size:22px}
+.plus{background:#ff2d55!important;border-radius:10px;padding:5px 17px;font-size:24px!important;font-weight:bold}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;height:62dvh;background:#161616;border-radius:18px 18px 0 0;padding:16px;display:none;flex-direction:column}
+.sheet.open{display:flex}
+.sheet h3{text-align:center;margin-bottom:14px}
+#comments{flex:1;overflow-y:auto}
+.comment{padding:10px 0;border-bottom:1px solid #2a2a2a}
+.comment b{color:#ff8098}
+.row{display:flex;gap:8px;margin-top:12px}
+.row input{flex:1;padding:12px;border-radius:24px;border:1px solid #444;background:#222;color:#fff}
+.row button,.close{padding:11px 16px;border:0;border-radius:24px;background:#ff2d55;color:#fff;font-weight:bold}
+.close{background:#333;margin-top:10px}
+#profile{position:fixed;inset:0;z-index:8;background:#000;display:none;overflow-y:auto;padding:24px 16px 90px}
+#profile.open{display:block}
+.avatar{width:92px;height:92px;border-radius:50%;background:#ff2d55;display:grid;place-items:center;font-size:42px;margin:10px auto}
+.center{text-align:center}.stats{display:flex;justify-content:center;gap:38px;margin:20px 0}
+.stats div{text-align:center}.stats span{display:block;color:#aaa;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.grid video{width:100%;height:150px;object-fit:cover;background:#222}
+.empty{color:#aaa;text-align:center;padding:35px 10px}
+</style>
+</head>
+<body> <div class="top">
+  <span>Following</span>
+  <span class="active">For You</span>
+</div>
+
+<main id="feed"></main>
+
+<nav class="nav">
+  <button onclick="goHome()"><b>⌂</b>Home</button>
+  <button onclick="alert('Search inakuja hivi karibuni')"><b>⌕</b>Discover</button>
+  <button class="plus" onclick="document.getElementById('upload').click()">+</button>
+  <button onclick="alert('Inbox inakuja hivi karibuni')"><b>✉</b>Inbox</button>
+  <button onclick="showProfile()"><b>●</b>Profile</button>
+</nav>
+
+<input type="file" id="upload" accept="video/*" hidden>
+
+<div class="sheet" id="sheet">
+  <h3>Maoni</h3>
+  <div id="comments"></div>
+  <div class="row">
+    <input id="commentInput" placeholder="Andika maoni...">
+    <button onclick="sendComment()">Tuma</button>
+  </div>
+  <button class="close" onclick="closeComments()">Funga</button>
+</div>
+
+<section id="profile">
+  <button class="close" onclick="hideProfile()">← Rudi</button>
+  <div class="avatar">🇹🇿</div>
+  <h2 class="center">@pauldaudtungu17</h2>
+  <p class="center">Bongo Clips | Dar es Salaam</p>
+  <div class="stats">
+    <div><b id="myCount">0</b><span>Video</span></div>
+    <div><b>0</b><span>Followers</span></div>
+    <div><b id="likeCount">0</b><span>Likes</span></div>
+  </div>
+  <h3>Video zangu</h3>
+  <div class="empty" id="empty">Bado hujapakia video. Bonyeza + kupakia.</div>
+  <div class="grid" id="myGrid"></div>
+</section>
+
+<script> const videos=[
+{user:"@bongo.clips",text:"Karibu Bongo Clips 🇹🇿 Video fupi za Tanzania!",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",likes:128},
+{user:"@dar.life",text:"Dar es Salaam vibes 🔥 #BongoClips",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",likes:256},
+{user:"@tz.talent",text:"Vipaji vya nyumbani vinang'aa ✨",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",likes:512},
+{user:"@bongo.music",text:"Muziki wetu, utamaduni wetu 🎶",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",likes:340}
+];
+let comments=videos.map(()=>[{user:"@mtazamaji",text:"Hongera! 🔥"}]);
+let current=0,totalLikes=0,myVideos=[];
+const feed=document.getElementById("feed");
+
+function makeSlide(v,i){
+ const s=document.createElement("section");
+ s.className="slide";s.dataset.index=i;
+ s.innerHTML=`<video src="${v.src}" loop playsinline muted></video>
+ <div class="info"><h3>${v.user}</h3><p>${v.text}</p></div>
+ <div class="actions">
+ <button class="like">♥<small>${v.likes}</small></button>
+ <button class="commentBtn">💬<small>${comments[i].length}</small></button>
+ <button class="share">↗<small>Share</small></button>
+ </div>`;
+ const video=s.querySelector("video");
+ video.onclick=()=>{video.muted=false;video.paused?video.play():video.pause()};
+ const like=s.querySelector(".like");
+ like.onclick=()=>{
+   const on=like.classList.toggle("liked");
+   v.likes+=on?1:-1;totalLikes+=on?1:-1;
+   like.querySelector("small").textContent=v.likes;
+   document.getElementById("likeCount").textContent=totalLikes;
+ };
+ s.querySelector(".commentBtn").onclick=()=>openComments(i);
+ s.querySelector(".share").onclick=async()=>{
+   if(navigator.share)await navigator.share({title:"Bongo Clips",text:v.text,url:location.href});
+   else{await navigator.clipboard.writeText(location.href);alert("Link imekopiwa!")}
+ };
+ return s;
+}
+videos.forEach((v,i)=>feed.appendChild(makeSlide(v,i)));
+
+const observer=new IntersectionObserver(es=>{
+ es.forEach(e=>{
+  const v=e.target.querySelector("video");
+  if(e.isIntersecting){current=+e.target.dataset.index;v.play().catch(()=>{})}
+  else v.pause();
+ });
+},{threshold:.65});
+document.querySelectorAll(".slide").forEach(s=>observer.observe(s));
+
+function openComments(i){
+ current=i;
+ const box=document.getElementById("comments");box.innerHTML="";
+ comments[i].forEach(c=>{
+  const d=document.createElement("div");d.className="comment";
+  const b=document.createElement("b");b.textContent=c.user+" ";
+  d.append(b,document.createTextNode(c.text));box.appendChild(d);
+ });
+ document.getElementById("sheet").classList.add("open");
+}
+function closeComments(){document.getElementById("sheet").classList.remove("open")}
+function sendComment(){
+ const input=document.getElementById("commentInput");
+ if(!input.value.trim())return;
+ comments[current].push({user:"@pauldaudtungu17",text:input.value.trim()});
+ input.value="";openComments(current);
+}
+function showProfile(){document.getElementById("profile").classList.add("open")}
+function hideProfile(){document.getElementById("profile").classList.remove("open")}
+function goHome(){hideProfile();feed.scrollTo({top:0,behavior:"smooth"})}
+
+document.getElementById("upload").onchange=e=>{
+ const file=e.target.files[0];if(!file)return;
+ const url=URL.createObjectURL(file);
+ const v={user:"@pauldaudtungu17",text:"Video yangu mpya 🇹🇿 #BongoClips",src:url,likes:0};
+ videos.unshift(v);comments.unshift([]);
+ feed.innerHTML="";
+ videos.forEach((x,i)=>feed.appendChild(makeSlide(x,i)));
+ document.querySelectorAll(".slide").forEach(s=>observer.observe(s));
+ myVideos.unshift(url);
+ document.getElementById("myCount").textContent=myVideos.length;
+ document.getElementById("empty").style.display="none";
+ const grid=document.getElementById("myGrid");grid.innerHTML="";
+ myVideos.forEach(u=>{
+  const mv=document.createElement("video");mv.src=u;mv.muted=true;grid.appendChild(mv);
+ });
+ hideProfile();goHome();
+ alert("Video imepakiwa! Kumbuka: toleo hili linaionyesha kwenye simu yako tu.");
+};
+</script>
+</body>
+</html> 
