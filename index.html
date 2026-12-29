@@ -250,4 +250,28 @@ function addFollow(){
 }
 addFollow();
 new MutationObserver(addFollow).observe(feed,{childList:true});
+                          </script> <script>
+let soundOn=false;
+const soundBtn=document.createElement("button");
+soundBtn.textContent="🔇";
+soundBtn.style.cssText="position:fixed;left:12px;top:92px;z-index:8;background:rgba(0,0,0,.5);border:0;border-radius:50%;width:44px;height:44px;font-size:22px";
+document.body.appendChild(soundBtn);
+
+function applySound(){
+ document.querySelectorAll("video").forEach(v=>{
+  v.muted=!soundOn;
+  v.volume=1;
+ });
+}
+soundBtn.onclick=()=>{
+ soundOn=!soundOn;
+ soundBtn.textContent=soundOn?"🔊":"🔇";
+ applySound();
+ if(soundOn){
+  document.querySelectorAll("video").forEach(v=>{
+   if(!v.paused)v.play();
+  });
+ }
+};
+setInterval(applySound,1000);
                           </script> 
