@@ -139,7 +139,7 @@ async function loadPosts(){
   const lc=allLikes.filter(l=>l.post_id===p.id).length;
   const cc=allComments.filter(c=>c.post_id===p.id).length;
   return `<section class="post">
-   <video src="${p.video_url}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>
+   <video src="${p.media_url}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>
    <div class="info"><b>@${esc(p.profiles?.username||"mtumiaji")}</b><p>${esc(p.caption)}</p></div>
    <div class="actions">
     ${user&&p.user_id!==user.id?`<button class="follow" onclick="toggleFollow('${p.user_id}',${following})">${following?"Unafuata":"Follow"}</button>`:""}
@@ -202,9 +202,9 @@ document.getElementById("file").onchange=async e=>{
  const up=await db.storage.from("videos").upload(path,f);
  if(up.error)return alert(up.error.message);
  const url=db.storage.from("videos").getPublicUrl(path).data.publicUrl;
- const {error}=await db.from("posts").insert({user_id:user.id,video_url:url,caption});
+ const {error}=await db.from("posts").insert({user_id:user.id,media_url:url,caption});
  if(error)return alert(error.message);
- alert("Video imepostwa! 🎉");
+ alert("Video imepostiwa! 🎉");
  loadPosts();
 };
 async function openProfile(){
