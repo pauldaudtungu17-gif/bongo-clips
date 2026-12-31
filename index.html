@@ -82,7 +82,7 @@ const VIDEOS=[
 {user:'@furaha.daily',cap:'Furaha tu 😊🎉 #furaha',src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',likes:5600,com:98},
 {user:'@sintel.film',cap:'Safari ya msichana na joka 🐉',src:'https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4?v=2',likes:31200,com:890},
 {user:'@chuma.tz',cap:'Chuma kimeingia mjini 🚗💨',src:'https://www.w3schools.com/html/mov_bbb.mp4',likes:19800,com:430},
-];
+];VIDEOS.forEach(v=>v.comments=v.comments||[]);
 const liked=new Set(),following=new Set();
 let current=0,muted=true;
 const feed=document.getElementById('feed');
