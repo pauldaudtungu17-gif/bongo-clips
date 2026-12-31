@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
 <title>Bongo Clips</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -23,6 +25,7 @@ nav span{text-align:center;font-size:21px}nav small{display:block;font-size:10px
 #mute{position:fixed;top:14px;right:14px;z-index:7;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:44px;height:44px;font-size:20px}
 #logo{position:fixed;top:16px;left:14px;z-index:7;font-weight:bold;font-size:20px;text-shadow:0 1px 4px #000}
 #logo span{color:#fe2c55}
+#install{position:fixed;top:64px;right:14px;z-index:7;background:#fe2c55;color:#fff;border:none;padding:9px 14px;border-radius:20px;font-weight:bold;display:none}
 .sheet{position:fixed;left:0;right:0;bottom:0;height:62%;background:#161616;border-radius:18px 18px 0 0;padding:18px;display:none;z-index:20;overflow-y:auto}
 .sheet input{width:100%;padding:13px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;margin:7px 0;font-size:16px}
 .bigbtn{width:100%;padding:14px;border:none;border-radius:10px;background:#fe2c55;color:#fff;font-size:17px;font-weight:bold;margin-top:10px}
@@ -32,202 +35,13 @@ nav span{text-align:center;font-size:21px}nav small{display:block;font-size:10px
 .stats{display:flex;justify-content:center;gap:36px;margin:18px 0}
 .stats b{display:block;font-size:19px}.stats span{color:#aaa;font-size:13px}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin-top:18px}
-.grid div{background:#222;height:130px;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden}
+.grid div{background:#222;height:130px;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden;position:relative}
 .grid img,.grid video{width:100%;height:100%;object-fit:cover}
+.grid button{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);border:none;border-radius:50%;width:32px;height:32px;font-size:16px}
 .btn{background:#fe2c55;color:#fff;border:none;padding:11px 30px;border-radius:6px;font-size:16px;margin:4px}
 .btn2{background:#333}
 #toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#333;padding:11px 20px;border-radius:22px;display:none;z-index:60;white-space:nowrap}
 .heart{position:absolute;font-size:95px;left:50%;top:45%;transform:translate(-50%,-50%);pointer-events:none}
 </style></head><body>
 <div id="splash"><h1>Bongo<span>Clips</span></h1><p>POWERED BY PAUL</p></div>
-<div id="logo">Bongo<span>Clips</span></div>
-<button id="mute" onclick="toggleMute(event)">🔇</button>
-<div id="feed"></div>
-
-<div class="sheet" id="auth">
-<span style="float:right;font-size:22px" onclick="auth.style.display='none'">✕</span>
-<h2 id="authTitle">Fungua Account</h2>
-<p style="color:#aaa;margin:6px 0">Lazima uwe na account ili ku-follow, ku-like na kupakia video.</p>
-<input id="aname" placeholder="Jina lako (mfano: Paul)">
-<input id="auser" placeholder="Username (mfano: paul.official)">
-<input id="apass" type="password" placeholder="Password (herufi 6+)">
-<button class="bigbtn" id="authBtn" onclick="doAuth()">Fungua Account</button>
-<p class="link" id="authSwitch" onclick="switchAuth()">Tayari una account? Ingia</p>
-</div>
-
-<div class="sheet" id="sheet"><b>Maoni</b>
-<span style="float:right;font-size:20px" onclick="sheet.style.display='none'">✕</span>
-<div id="clist"></div>
-<input id="cin" placeholder="Andika maoni...">
-<button class="bigbtn" onclick="addComment()">Tuma</button></div>
-
-<div class="sheet" id="upload">
-<span style="float:right;font-size:22px" onclick="upload.style.display='none'">✕</span>
-<h2>Pakia Video au Picha</h2>
-<input id="ucap" placeholder="Andika maelezo ya video...">
-<input type="file" id="ufile" accept="video/*,image/*">
-<button class="bigbtn" id="upBtn" onclick="doUpload()">Pakia Sasa 🚀</button>
-</div>
-
-<div id="profile">
-<span style="float:left;font-size:26px" onclick="profile.style.display='none'">‹</span>
-<div style="font-size:80px">🦁</div>
-<h2 id="pname">@paul.official ✔️</h2>
-<p style="color:#aaa" id="pbio">Powered by Paul 🇹🇿 | Bongo Clips</p>
-<div class="stats"><div><b id="pvids">0</b><span>Video</span></div>
-<div><b id="pfollowers">0</b><span>Wafuasi</span></div>
-<div><b id="pfollowing">0</b><span>Anawafuata</span></div></div>
-<button class="btn" id="pbtn" onclick="profileBtn()">Fuata</button>
-<button class="btn btn2" onclick="shareApp()">Share</button>
-<div class="grid" id="pgrid"></div>
-<p style="color:#666;margin-top:22px">Powered by Paul</p></div>
-
-<div id="toast"></div>
-<nav>
-<span onclick="profile.style.display='none';feed.scrollTo({top:0,behavior:'smooth'})">🏠<small>Nyumbani</small></span>
-<span onclick="toast('🔍 Tafuta inakuja')">🔍<small>Tafuta</small></span>
-<span class="plus" onclick="needAccount(()=>upload.style.display='block')">+<small>Pakia</small></span>
-<span onclick="needAccount(()=>toast('💬 Hakuna ujumbe mpya'))">💬<small>Ujumbe</small></span>
-<span onclick="openProfile()">👤<small>Profile</small></span>
-</nav>
-<script>
-const sb=supabase.createClient(
-'https://zdlyhhoybahaounnquhp.supabase.co',
-'sb_publishable_zv19wgF5C7dJ1WDvekhK-w_4APTly_A');
-const SEED=[
-{id:null,user:'@safari.tz',ava:'🦒',cap:'Safari ya joka 🐉✨ #tanzania',src:'https://media.w3.org/2010/05/sintel/trailer.mp4',likes:8900,comments:[]},
-{id:null,user:'@bongo.movies',ava:'🐰',cap:'Sungura mjanja 🐰🔥 #bongo',src:'https://www.w3schools.com/html/mov_bbb.mp4',likes:12400,comments:[]},
-{id:null,user:'@moto.kali',ava:'🔥',cap:'Filamu fupi 🎬🔥',src:'https://media.w3.org/2010/05/video/movie_300.mp4',likes:23100,comments:[]}
-];
-let VIDEOS=[...SEED],muted=true,current=0,authMode='signup',afterAuth=null,me=null,following=[];
-async function init(){
-const {data}=await sb.auth.getSession();
-if(data.session)await loadMe(data.session.user);
-await loadVideos();
-setTimeout(()=>splash.style.display='none',1500);
-}
-async function loadMe(user){
-const {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
-me={id:user.id,user:'@'+(data?data.username:'mtumiaji'),name:data?data.name:''};
-const {data:f}=await sb.from('follows').select('following').eq('follower_id',user.id);
-following=(f||[]).map(x=>x.following);
-}
-async function loadVideos(){
-const {data}=await sb.from('videos').select('*').order('created_at',{ascending:false});
-const real=(data||[]).map(v=>({id:v.id,user:'@'+v.username,ava:'🦁',cap:v.caption||'',src:v.url,photo:v.is_photo,likes:0,comments:[]}));
-for(const v of real){
-const {count}=await sb.from('likes').select('*',{count:'exact',head:true}).eq('video_id',v.id);
-v.likes=count||0;
-const {data:c}=await sb.from('comments').select('*').eq('video_id',v.id).order('created_at');
-v.comments=(c||[]).map(x=>'<b>@'+x.username+'</b> '+x.text);
-}
-VIDEOS=[...real,...SEED];
-render();
-}
-function render(){
-feed.innerHTML=VIDEOS.map((v,i)=>`
-<section class="clip" ondblclick="dblLike(this,${i})">
-${v.photo?`<img class="photo" src="${v.src}">`:`<video preload="metadata" src="${v.src}" loop playsinline muted onclick="tapVideo(this)"></video>`}
-<div class="shade"></div>
-<div class="info"><div style="font-size:34px">${v.ava}</div>
-<b>${v.user}</b><button class="followbtn" onclick="followUser('${v.user}',this)">${following.includes(v.user)?'Unamfuata':'Fuata'}</button>
-<p>${v.cap}</p><p>🎵 Sauti asili - ${v.user}</p></div>
-<div class="actions">
-<button id="like${i}" onclick="like(${i})">🤍<span>${v.likes.toLocaleString()}</span></button>
-<button onclick="openComments(${i})">💬<span id="cc${i}">${v.comments.length}</span></button>
-<button onclick="shareApp()">↗️<span>Share</span></button>
-</div></section>`).join('');
-observeVideos();
-}
-let io;
-function observeVideos(){
-if(io)io.disconnect();
-io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.muted=muted;v.play().catch(()=>{})}else v.pause()}),{threshold:.6});
-document.querySelectorAll('.clip video').forEach(v=>io.observe(v));
-}
-function needAccount(fn){if(me)fn();else{afterAuth=fn;auth.style.display='block';toast('🔐 Fungua account kwanza')}}
-function switchAuth(){authMode=authMode=='signup'?'login':'signup';
-authTitle.textContent=authMode=='signup'?'Fungua Account':'Ingia Kwenye Account';
-authBtn.textContent=authMode=='signup'?'Fungua Account':'Ingia';
-authSwitch.textContent=authMode=='signup'?'Tayari una account? Ingia':'Huna account? Fungua';
-aname.style.display=authMode=='signup'?'block':'none'}
-async function doAuth(){
-const u=auser.value.trim().toLowerCase().replace('@',''),p=apass.value;
-if(!u||p.length<6)return toast('⚠️ Username na password ya herufi 6+');
-authBtn.textContent='Subiri...';
-const email=u+'@bongoclips.app';
-let res;
-if(authMode=='signup'){
-res=await sb.auth.signUp({email,password:p});
-if(!res.error&&res.data.user){
-await sb.from('profiles').insert({id:res.data.user.id,username:u,name:aname.value.trim()||u});
-}
-}else res=await sb.auth.signInWithPassword({email,password:p});
-authBtn.textContent=authMode=='signup'?'Fungua Account':'Ingia';
-if(res.error)return toast('❌ '+res.error.message);
-if(!res.data.session)return toast('⚠️ Zima Confirm email kwenye Supabase');
-await loadMe(res.data.session.user);
-auth.style.display='none';toast('🎉 Karibu '+me.user);render();
-if(afterAuth){afterAuth();afterAuth=null}
-}
-async function followUser(user,btn){needAccount(async()=>{
-if(following.includes(user)){
-await sb.from('follows').delete().eq('follower_id',me.id).eq('following',user);
-following=following.filter(x=>x!=user);btn.textContent='Fuata';
-}else{
-await sb.from('follows').insert({follower_id:me.id,following:user});
-following.push(user);btn.textContent='Unamfuata';toast('✅ Unamfuata '+user);
-}})}
-async function doUpload(){
-const f=ufile.files[0];if(!f)return toast('⚠️ Chagua video au picha');
-if(f.size>50*1024*1024)return toast('⚠️ File kubwa, chini ya 50MB');
-upBtn.textContent='Inapakia... ⏳';
-const path=me.id+'/'+Date.now()+'-'+f.name.replace(/\s/g,'_');
-const {error}=await sb.storage.from('videos').upload(path,f);
-if(error){upBtn.textContent='Pakia Sasa 🚀';return toast('❌ '+error.message)}
-const {data}=sb.storage.from('videos').getPublicUrl(path);
-await sb.from('videos').insert({user_id:me.id,username:me.user.slice(1),caption:ucap.value,url:data.publicUrl,is_photo:f.type.startsWith('image')});
-upBtn.textContent='Pakia Sasa 🚀';upload.style.display='none';
-await loadVideos();feed.scrollTo({top:0});toast('🚀 Imepakiwa, wote wataiona!');
-}
-async function openProfile(){
-const mine=me?VIDEOS.filter(v=>v.user==me.user):[];
-pname.textContent=me?me.user+' ✔️':'@paul.official ✔️';
-pbio.textContent=me?me.name+' 🇹🇿 | Bongo Clips':'Powered by Paul 🇹🇿 | Bongo Clips';
-pbtn.textContent=me?'Toka (Logout)':'Fuata';
-pvids.textContent=mine.length;pfollowing.textContent=following.length;
-const {count}=await sb.from('follows').select('*',{count:'exact',head:true}).eq('following',me?me.user:'@paul.official');
-pfollowers.textContent=count||0;
-pgrid.innerHTML=mine.length?mine.map(v=>`<div>${v.photo?`<img src="${v.src}">`:`<video src="${v.src}" muted></video>`}</div>`).join(''):'<div>🐉</div><div>🐰</div><div>🎬</div>';
-profile.style.display='block';
-}
-async function profileBtn(){
-if(me){await sb.auth.signOut();me=null;following=[];profile.style.display='none';render();toast('👋 Umetoka')}
-else needAccount(()=>toast('✅ Sasa unaweza ku-follow'));
-}
-function setMute(m){muted=m;document.querySelectorAll('video').forEach(v=>v.muted=m);mute.textContent=m?'🔇':'🔊'}
-function toggleMute(e){e.stopPropagation();setMute(!muted)}
-function tapVideo(v){if(muted){setMute(false);v.play();toast('🔊 Sauti imewaka')}else v.paused?v.play():v.pause()}
-function like(i){needAccount(async()=>{
-const v=VIDEOS[i],b=document.getElementById('like'+i),s=b.querySelector('span');
-let n=parseInt(s.textContent.replace(/,/g,''));
-if(b.dataset.on){delete b.dataset.on;b.firstChild.textContent='🤍';n--;
-if(v.id)await sb.from('likes').delete().eq('video_id',v.id).eq('user_id',me.id);
-}else{b.dataset.on=1;b.firstChild.textContent='❤️';n++;
-if(v.id)await sb.from('likes').insert({video_id:v.id,user_id:me.id});
-}
-s.textContent=n.toLocaleString();
-})}
-function dblLike(sec,i){const h=document.createElement('div');h.className='heart';h.textContent='❤️';sec.appendChild(h);setTimeout(()=>h.remove(),650);if(me&&!document.getElementById('like'+i).dataset.on)like(i);else if(!me)needAccount(()=>{})}
-function openComments(i){current=i;sheet.style.display='block';clist.innerHTML=VIDEOS[i].comments.map(c=>'<div class="c">👤 '+c+'</div>').join('')||'<p style="color:#888">Hakuna maoni bado</p>'}
-function addComment(){needAccount(async()=>{
-if(!cin.value)return;
-const v=VIDEOS[current];
-if(v.id)await sb.from('comments').insert({video_id:v.id,user_id:me.id,username:me.user.slice(1),text:cin.value});
-v.comments.push('<b>'+me.user+'</b> '+cin.value);cin.value='';
-document.getElementById('cc'+current).textContent=v.comments.length;openComments(current);
-})}
-function shareApp(){const d={title:'Bongo Clips',text:'Tazama Bongo Clips - Powered by Paul 🇹🇿',url:location.href};if(navigator.share)navigator.share(d).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(location.href);toast('🔗 Link imenakiliwa')}}
-function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2400)}
-init();
-</script></body></html>
+<div id="logo">Bongo<span>Clips
